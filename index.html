@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Banco de Diluciones · Simulador de Técnicas de Laboratorio</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --navy: #0f2942;
+    --navy-2: #1a3f63;
+    --teal: #0d9488;
+    --teal-dark: #0f766e;
+    --teal-soft: #ccfbf1;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --green: #16a34a;
+    --green-soft: #dcfce7;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --radius: 14px;
+    --shadow: 0 4px 18px rgba(15, 41, 66, 0.08);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #0f4c5c 100%);
+    color: #fff;
+    padding: 18px 20px 14px;
+    box-shadow: 0 2px 12px rgba(15,41,66,0.2);
+  }
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.14);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 2px 0 0;
+    font-size: 0.86rem;
+    color: rgba(255,255,255,0.82);
+  }
+  .badge-hdr {
+    font-size: 0.76rem;
+    background: rgba(13,148,136,0.35);
+    border: 1px solid rgba(94,234,212,0.4);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-weight: 600;
+    color: #ccfbf1;
+  }
+
+  nav.tabs {
+    max-width: 1180px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    flex: 1 1 180px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.18s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .tab-btn:hover {
+    border-color: var(--teal);
+    color: var(--navy);
+  }
+  .tab-btn.active {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+    box-shadow: 0 4px 12px rgba(13,148,136,0.28);
+  }
+
+  main {
+    max-width: 1180px;
+    margin: 16px auto 40px;
+    padding: 0 16px;
+  }
+  .panel { display: none; animation: fadeIn 0.22s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 1.12rem;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+    color: var(--navy);
+  }
+  .subtitle {
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+  }
+  .grid-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 880px) {
+    .grid-2, .grid-eq { grid-template-columns: 1fr; }
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 125px;
+    flex: 1 1 125px;
+  }
+  .ctrl label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  input[type="number"], input[type="text"], select {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    background: #fff;
+    color: var(--text);
+    width: 100%;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--teal);
+  }
+  input:focus, select:focus {
+    outline: 2px solid rgba(13,148,136,0.28);
+    border-color: var(--teal);
+  }
+
+  .btn {
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.08s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--teal-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: var(--navy);
+  }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-navy {
+    background: var(--navy);
+    color: #fff;
+  }
+  .btn-navy:hover { background: var(--navy-2); }
+  .btn-amber {
+    background: var(--amber);
+    color: #fff;
+  }
+  .btn-amber:hover { background: #b45309; }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+  .alert {
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    margin: 10px 0;
+    border-left: 4px solid;
+  }
+  .alert-info { background: var(--blue-soft); border-color: var(--blue); color: #0c4a6e; }
+  .alert-warn { background: var(--amber-soft); border-color: var(--amber); color: #78350f; }
+  .alert-ok { background: var(--green-soft); border-color: var(--green); color: #14532d; }
+  .alert-err { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+
+  /* ===== TAB 1: TEST TUBES RACK ===== */
+  .rack-wrap {
+    overflow-x: auto;
+    padding: 12px 6px 8px;
+  }
+  .rack {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    min-width: 560px;
+    padding: 18px 16px 14px;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 90%, #cbd5e1 100%);
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    position: relative;
+  }
+  .rack::after {
+    content: "";
+    position: absolute;
+    left: 10px; right: 10px; bottom: 18px;
+    height: 10px;
+    background: #94a3b8;
+    border-radius: 4px;
+    z-index: 0;
+    opacity: 0.45;
+  }
+  .tube-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    z-index: 1;
+    transition: transform 0.16s ease;
+  }
+  .tube-col:hover { transform: translateY(-4px); }
+  .tube-col.selected .tube-glass {
+    box-shadow: 0 0 0 3px var(--teal), 0 8px 16px rgba(13,148,136,0.22);
+  }
+  .tube-cap {
+    width: 44px;
+    height: 7px;
+    border-radius: 4px 4px 1px 1px;
+    background: #94a3b8;
+    margin-bottom: -1px;
+  }
+  .tube-col.mother .tube-cap { background: var(--navy); }
+  .tube-col.unknown .tube-cap { background: var(--amber); }
+  .tube-glass {
+    width: 42px;
+    height: 138px;
+    border: 2px solid #94a3b8;
+    border-top: none;
+    border-radius: 0 0 21px 21px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 35%, rgba(255,255,255,0.15) 70%, rgba(255,255,255,0.65) 100%);
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.15s ease;
+  }
+  .tube-liquid {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 0%;
+    transition: height 0.45s ease, background-color 0.45s ease;
+    border-top: 2px solid rgba(255,255,255,0.5);
+  }
+  .tube-label {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--navy);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 6px;
+    text-align: center;
+  }
+  .tube-meta {
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.28;
+  }
+  .tube-empty-badge {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 0.65rem;
+    color: #94a3b8;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .inspector-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 0.9rem;
+  }
+  .formula-pill {
+    display: inline-block;
+    font-family: var(--mono);
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 0.85rem;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .kpi {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .kpi .k-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .kpi .k-val { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+
+  /* ===== TAB 2: PETRI DISHES ===== */
+  .plates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .plate-card {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .plate-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .plate-card.active {
+    border-color: var(--teal);
+    background: #f0fdfa;
+    box-shadow: 0 4px 12px rgba(13,148,136,0.18);
+  }
+  .plate-status {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .st-tntc { background: var(--red-soft); color: #991b1b; }
+  .st-good { background: var(--green-soft); color: #166534; }
+  .st-low  { background: var(--amber-soft); color: #92400e; }
+  .st-unk  { background: #e2e8f0; color: #334155; }
+
+  .big-plate-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #0f29420a;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  #big-plate-svg {
+    width: 100%;
+    max-width: 310px;
+    height: auto;
+    cursor: crosshair;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .colony-dot { cursor: pointer; }
+  .colony-mark { pointer-events: none; }
+
+  /* ===== TAB 3: MICROPLATE ===== */
+  .microplate-shell {
+    overflow-x: auto;
+    padding: 8px 2px;
+  }
+  .microplate {
+    min-width: 680px;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px solid #94a3b8;
+    border-radius: 16px;
+    padding: 16px 14px 14px;
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.8), 0 4px 12px rgba(15,41,66,0.08);
+  }
+  .wells-row {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 6px;
+    align-items: center;
+  }
+  .well-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px 2px;
+    border-radius: 10px;
+    transition: background 0.15s ease;
+  }
+  .well-cell:hover { background: rgba(13,148,136,0.1); }
+  .well-cell.picked { background: rgba(13,148,136,0.2); outline: 2px solid var(--teal); }
+  .well-idx { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+  .well-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #bae6fd 70%, #93c5fd 100%);
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 3px 6px rgba(15,41,66,0.2);
+  }
+  .well-dil {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .well-res {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--muted);
+    min-height: 15px;
+  }
+  .controls-wells {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-top: 1px dashed #94a3b8;
+    padding-top: 12px;
+  }
+  .ctrl-well-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+  }
+
+  /* ===== TAB 4: PH BRIDGE & QUIZ ===== */
+  .ph-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: stretch;
+    margin: 12px 0;
+  }
+  .ph-meter {
+    flex: 1 1 200px;
+    background: #0f172a;
+    color: #34d399;
+    border-radius: 12px;
+    padding: 14px 18px;
+    border: 4px solid #334155;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .ph-meter .ph-lbl { font-size: 0.72rem; color: #94a3b8; letter-spacing: 0.1em; font-weight: 700; }
+  .ph-meter .ph-num { font-family: var(--mono); font-size: 2.3rem; font-weight: 700; line-height: 1.1; }
+  .ph-strip {
+    flex: 1 1 200px;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(0,0,0,0.1);
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    transition: background-color 0.3s ease;
+    font-weight: 700;
+  }
+  .ph-scale-bar {
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b91c1c 0%, #ea580c 14%, #eab308 32%, #84cc16 42%, #16a34a 50%, #06b6d4 62%, #2563eb 78%, #4f46e5 90%, #581c87 100%);
+    position: relative;
+    margin: 10px 0 4px;
+  }
+  .ph-pointer {
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 22px;
+    background: #0f172a;
+    border: 2px solid #fff;
+    border-radius: 4px;
+    transform: translateX(-50%);
+    transition: left 0.25s ease;
+  }
+
+  .quiz-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 620px) { .quiz-opts { grid-template-columns: 1fr; } }
+  .quiz-opt {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    text-align: left;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    color: var(--text);
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--teal); background: #f0fdfa; }
+  .quiz-opt.correct { border-color: var(--green); background: var(--green-soft); color: #14532d; font-weight: 600; }
+  .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+  .table-clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 8px;
+  }
+  .table-clean th, .table-clean td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .table-clean th {
+    background: var(--surface-2);
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+  }
+  .mono { font-family: var(--mono); }
+
+  footer {
+    text-align: center;
+    padding: 18px 16px 28px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .toggle-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
+    padding: 6px 10px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .toggle-inline input { accent-color: var(--teal); width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🧪</div>
+      <div>
+        <h1>Banco de Diluciones · Simulador de Laboratorio</h1>
+        <p>Bioquímica (Beer-Lambert) · Microbiología (UFC/mL) · Inmunología (Microplaca) · Reto y puente al pH</p>
+      </div>
+    </div>
+    <span class="badge-hdr">Prácticas interactivas · Sin registro</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="bioq" role="tab">🧬 Bioquímica · Banco 1:10</button>
+  <button class="tab-btn" data-tab="micro" role="tab">🧫 Microbiología · UFC/mL</button>
+  <button class="tab-btn" data-tab="inmuno" role="tab">🔬 Inmunología · Microplaca</button>
+  <button class="tab-btn" data-tab="reto" role="tab">🎯 Modo Reto · PNT y pH</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: BIOQUÍMICA ==================== -->
+  <section id="panel-bioq" class="panel active">
+    <div class="card">
+      <h2>🧬 Banco de diluciones seriadas y recta de calibración</h2>
+      <p class="subtitle">Ajusta la alícuota y el diluyente para ver cómo cambian la concentración, el color (ley de Beer-Lambert) y el factor acumulado. Prueba la clásica <strong>trampa del «1:10»</strong> (<span class="mono">1 mL + 9 mL</span> vs. <span class="mono">1 mL + 10 mL</span>).</p>
+
+      <div class="controls">
+        <div class="ctrl">
+          <label for="b-c0">Conc. madre C₀</label>
+          <input type="number" id="b-c0" value="100" min="1" max="10000" step="10" />
+        </div>
+        <div class="ctrl">
+          <label for="b-unit">Unidad</label>
+          <select id="b-unit">
+            <option value="mg/L">mg/L (ppm)</option>
+            <option value="mg/dL">mg/dL</option>
+            <option value="mmol/L">mmol/L</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label for="b-va">Alícuota V₁ (mL)</label>
+          <input type="number" id="b-va" value="1" min="0.1" max="10" step="0.1" />
+        </div>
+        <div class="ctrl">
+          <label for="b-vd">Diluyente Vd (mL)</label>
+          <input type="number" id="b-vd" value="9" min="0.5" max="99" step="0.5" />
+        </div>
+        <div class="ctrl">
+          <label for="b-color">Cromóforo (λ)</label>
+          <select id="b-color">
+            <option value="#0284c7|595 nm">Azul (Biuret / Bradford · 595 nm)</option>
+            <option value="#be123c|520 nm">Rojo-rosa (520 nm)</option>
+            <option value="#0f766e|620 nm">Verde-azulado (620 nm)</option>
+            <option value="#b45309|450 nm">Ámbar-amarillo (450 nm)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-amber btn-sm" id="b-trap-btn" title="Carga el error frecuente 1 mL + 10 mL">⚠️ Probar fallo 1+10</button>
+          <button class="btn btn-secondary btn-sm" id="b-preset10">1:10 exacto (1+9)</button>
+          <button class="btn btn-secondary btn-sm" id="b-preset2">1:2 (2+2)</button>
+        </div>
+      </div>
+
+      <div id="b-alert"></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
+        <button class="btn" id="b-pipette-btn">💧 Pipetear siguiente tubo</button>
+        <button class="btn btn-secondary" id="b-fillall-btn">Llenar todos los tubos</button>
+        <button class="btn btn-secondary" id="b-reset-btn">Vaciar banco</button>
+        <label class="toggle-inline">
+          <input type="checkbox" id="b-noise" /> Ruido realista pipeteo
+        </label>
+        <label class="toggle-inline">
+          <input type="checkbox" id="b-show-unk" checked /> Incluir muestra problema
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="rack-wrap">
+            <div class="rack" id="b-rack"></div>
+          </div>
+          <div class="inspector-box" id="b-inspector">
+            Haz clic en cualquier tubo para inspeccionar su cálculo paso a paso (<span class="mono">C₁·V₁ = C₂·V₂</span>).
+          </div>
+        </div>
+
+        <div>
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h3 style="margin:0;">📈 Curva de calibración (A vs. C)</h3>
+              <span class="formula-pill" id="b-eq">A = m·C + b</span>
+            </div>
+            <svg id="b-chart" viewBox="0 0 420 265" style="width:100%; height:auto; margin-top:6px;"></svg>
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">Pendiente (m)</div><div class="k-val" id="b-slope">—</div></div>
+              <div class="kpi"><div class="k-label">R² linealidad</div><div class="k-val" id="b-r2">—</div></div>
+              <div class="kpi"><div class="k-label">Factor / paso</div><div class="k-val" id="b-stepf">—</div></div>
+            </div>
+          </div>
+
+          <div class="inspector-box" id="b-unk-box" style="margin-top:12px;">
+            <h3 style="margin:0 0 6px;">❓ Interpolación de muestra problema</h3>
+            <p style="margin:0 0 8px; font-size:0.84rem; color:var(--muted);">
+              La absorbancia leída del tubo problema es <strong class="mono" id="b-unk-abs">—</strong>. Usa la ecuación de la recta para calcular su concentración:
+            </p>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input type="number" id="b-unk-input" placeholder="Tu concentración..." step="any" style="max-width:170px;" />
+              <span class="mono" id="b-unk-unit" style="font-size:0.86rem; font-weight:700;">mg/L</span>
+              <button class="btn btn-sm" id="b-unk-check">Comprobar</button>
+              <button class="btn btn-secondary btn-sm" id="b-unk-new">Otra muestra</button>
+            </div>
+            <div id="b-unk-feedback" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: MICROBIOLOGÍA ==================== -->
+  <section id="panel-micro" class="panel">
+    <div class="card">
+      <h2>🧫 Simulador de recuento en placa (UFC/mL)</h2>
+      <p class="subtitle">Selecciona una placa dentro del <strong>rango contable (30–300 colonias)</strong>, haz clic sobre las colonias de la lupa para marcarlas como con un contador manual y calcula la concentración de la muestra original.</p>
+
+      <div class="controls">
+        <div class="ctrl">
+          <label for="m-vol">Volumen sembrado</label>
+          <select id="m-vol">
+            <option value="0.1">0,1 mL (extensión en superficie)</option>
+            <option value="1">1,0 mL (siembra en masa)</option>
+          </select>
+        </div>
+        <div class="ctrl" style="flex:0 1 auto;">
+          <label>Acciones</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="m-new-btn">🎲 Nueva muestra</button>
+            <button class="btn btn-secondary" id="m-hint-btn">Mostrar conteo exacto</button>
+          </div>
+        </div>
+        <div style="margin-left:auto; display:flex; align-items:center;">
+          <span class="formula-pill">UFC/mL = Colonias / (V<sub>mL</sub> × dilución)</span>
+        </div>
+      </div>
+
+      <div class="plates-grid" id="m-plates-grid"></div>
+
+      <div class="grid-eq" style="margin-top:16px;">
+        <div class="big-plate-wrap">
+          <div style="width:100%; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+            <strong id="m-selected-title" style="color:var(--navy);">Placa 10⁻³</strong>
+            <span class="formula-pill">Marcadas: <span id="m-manual-count">0</span></span>
+          </div>
+          <svg id="big-plate-svg" viewBox="0 0 300 300"></svg>
+          <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 8px; text-align:center;">
+            Haz clic en cada colonia para marcarla (rojo). Clic de nuevo para desmarcarla.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn btn-secondary btn-sm" id="m-undo-btn">↩ Deshacer</button>
+            <button class="btn btn-secondary btn-sm" id="m-clear-marks-btn">🧹 Borrar marcas</button>
+            <button class="btn btn-navy btn-sm" id="m-use-exact-btn">Usar recuento real en casilla</button>
+          </div>
+        </div>
+
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:16px;">
+          <h3>✍️ Introduce tu cálculo de UFC/mL</h3>
+          <p style="font-size:0.84rem; color:var(--muted); margin:0 0 12px;">
+            Puedes usar las marcas que acabas de hacer en la placa seleccionada.
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div class="ctrl" style="min-width:0;">
+              <label for="m-ans-plate">Dilución de la placa</label>
+              <select id="m-ans-plate">
+                <option value="1">10⁻¹ (1:10)</option>
+                <option value="2">10⁻² (1:100)</option>
+                <option value="3">10⁻³ (1:1.000)</option>
+                <option value="4">10⁻⁴ (1:10.000)</option>
+                <option value="5">10⁻⁵ (1:100.000)</option>
+                <option value="6">10⁻⁶ (1:1.000.000)</option>
+              </select>
+            </div>
+            <div class="ctrl" style="min-width:0;">
+              <label for="m-ans-col">Nº colonias contadas</label>
+              <input type="number" id="m-ans-col" min="0" placeholder="Ej. 142" />
+            </div>
+          </div>
+
+          <label style="font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em;">Resultado final en UFC/mL</label>
+          <div style="display:flex; align-items:center; gap:8px; margin:6px 0 12px; flex-wrap:wrap;">
+            <input type="number" id="m-ans-mant" step="0.01" placeholder="Ej. 1.42" style="max-width:110px;" />
+            <span style="font-weight:700;">× 10</span>
+            <input type="number" id="m-ans-exp" step="1" placeholder="Ej. 6" style="max-width:80px;" />
+            <span class="mono" style="font-size:0.85rem; font-weight:700;">UFC/mL</span>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:-6px 0 12px;">
+            Vista previa de tu valor: <strong class="mono" id="m-ans-preview">—</strong>
+          </p>
+
+          <button class="btn" id="m-check-btn">✅ Comprobar resultado</button>
+          <div id="m-feedback" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: INMUNOLOGÍA ==================== -->
+  <section id="panel-inmuno" class="panel">
+    <div class="card">
+      <h2>🔬 Microplaca de aglutinación en diluciones dobles seriadas</h2>
+      <p class="subtitle">En cada pocillo se mezclan volúmenes iguales de tampón y dilución anterior (factor <span class="mono">1:2</span> por paso). Observa el aspecto del fondo para leer el <strong>título de anticuerpos</strong> (último pocillo con aglutinación positiva).</p>
+
+      <div class="controls">
+        <div class="ctrl">
+          <label for="i-start">Dilución inicial (pocillo 1)</label>
+          <select id="i-start">
+            <option value="2">1:2 (directa)</option>
+            <option value="10">1:10 (prediluido)</option>
+            <option value="20">1:20 (suero 1/20)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label for="i-case">Escenario</label>
+          <select id="i-case">
+            <option value="normal">Muestra estándar</option>
+            <option value="prozone">Efecto prozona (falso − al inicio)</option>
+            <option value="neg">Muestra negativa (sin Ac)</option>
+            <option value="badctrl">Control C+ inválido (fallo reactivo)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="i-new-btn">🎲 Nueva microplaca</button>
+          <button class="btn btn-secondary" id="i-reveal-btn">Mostrar interpretación</button>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:0;">
+        <strong>Guía visual de lectura:</strong>
+        <span style="margin-left:6px;">● <strong>Negativo (−):</strong> botón compacto y nítido en el centro.</span>
+        <span style="margin-left:10px;">◌ <strong>Positivo (+ / ++ / +++):</strong> manto difuso granulado que cubre el pocillo (no forma botón cerrado).</span>
+      </div>
+
+      <div class="microplate-shell">
+        <div class="microplate">
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:var(--navy); margin-bottom:8px;">
+            <span>FILA A · Transferencia seriada 100 μL → 100 μL tampón (cambio de punta en cada paso)</span>
+            <span class="mono">Vol. final / pocillo: 100 μL + látex/hematíes</span>
+          </div>
+          <div class="wells-row" id="i-wells-row"></div>
+          <div class="controls-wells">
+            <div class="ctrl-well-box">
+              <div class="well-ring" id="i-ctrl-pos" style="width:38px;height:38px;"></div>
+              <div>
+                <div style="font-size:0.78rem;font-weight:700;color:var(--navy);">Control + (C+)</div>
+                <div style="font-size:0.7rem;color:var(--muted);">Debe aglutinar</div>
+              </div>
+            </div>
+            <div class="ctrl-well-box">
+              <div class="well-ring" id="i-ctrl-neg" style="width:38px;height:38px;"></div>
+              <div>
+                <div style="font-size:0.78rem;font-weight:700;color:var(--navy);">Control − (C−)</div>
+                <div style="font-size:0.7rem;color:var(--muted);">Debe dar botón (−)</div>
+              </div>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-left:auto;">
+              Haz clic en el pocillo que consideres el <strong>título</strong> (último positivo).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-box" style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <strong>Tu lectura de informe:</strong>
+          <select id="i-ans-select" style="width:auto; min-width:210px;"></select>
+          <button class="btn" id="i-check-btn">✅ Validar informe</button>
+        </div>
+        <span id="i-picked-lbl" class="mono" style="font-size:0.84rem; color:var(--muted);">Ningún pocillo seleccionado</span>
+      </div>
+      <div id="i-feedback" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: MODO RETO, PNT Y PUENTE PH ==================== -->
+  <section id="panel-reto" class="panel">
+    <div class="grid-eq">
+      <!-- RETO INTERACTIVO -->
+      <div class="card">
+        <h2>🎯 Modo Reto · Autoevaluación práctica</h2>
+        <p class="subtitle">Cuestiones rápidas de laboratorio clínico sobre diluciones, UFC/mL, microplacas y puente al pH (solo ácidos y bases fuertes).</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <span class="formula-pill">Aciertos: <span id="q-score">0</span> / <span id="q-total">0</span></span>
+          <button class="btn btn-sm" id="q-next-btn">Siguiente pregunta ➡</button>
+        </div>
+        <div class="quiz-box">
+          <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--teal); margin-bottom:4px;" id="q-cat">Diluciones</div>
+          <div style="font-size:0.98rem; font-weight:600; color:var(--navy);" id="q-text">—</div>
+          <div class="quiz-opts" id="q-opts"></div>
+          <div id="q-feedback" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- PUENTE AL PH -->
+      <div class="card">
+        <h2>🌡️ Puente práctico: dilución seriada 1:10 y pH</h2>
+        <p class="subtitle">Cada dilución <strong>1:10</strong> de un ácido o base fuerte mueve el pH en <strong>1 unidad</strong>… ¡hasta que manda el agua (<span class="mono">pH → 7</span>)!</p>
+        <div class="controls" style="margin-bottom:10px;">
+          <div class="ctrl">
+            <label for="ph-type">Disolución madre (0,1 M)</label>
+            <select id="ph-type">
+              <option value="acid">HCl (ácido fuerte)</option>
+              <option value="base">NaOH (base fuerte)</option>
+            </select>
+          </div>
+          <div class="ctrl" style="flex:1.4 1 180px;">
+            <label for="ph-step">Pasos de dilución 1:10 (<span id="ph-step-lbl" class="mono">0</span> pasos → <span id="ph-conc-lbl" class="mono">10⁻¹ M</span>)</label>
+            <input type="range" id="ph-step" min="0" max="8" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="ph-display">
+          <div class="ph-meter">
+            <span class="ph-lbl">pH-METRO (25 °C)</span>
+            <span class="ph-num" id="ph-val">1.00</span>
+            <span style="font-size:0.72rem; color:#64748b; margin-top:2px;" id="ph-conc-exact">[H⁺] = 0.100 M</span>
+          </div>
+          <div class="ph-strip" id="ph-strip">
+            <div style="font-size:0.78rem; opacity:0.9;">PAPEL INDICADOR UNIVERSAL</div>
+            <div style="font-size:1.1rem; margin-top:4px;" id="ph-desc">Ácido fuerte</div>
+          </div>
+        </div>
+
+        <div class="ph-scale-bar"><div class="ph-pointer" id="ph-pointer"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted); font-family:var(--mono);">
+          <span>0</span><span>2</span><span>4</span><span>6</span><span>7</span><span>8</span><span>10</span><span>12</span><span>14</span>
+        </div>
+        <div id="ph-alert" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- GUÍA PNT -->
+    <div class="card">
+      <h2>📋 Guía rápida PNT · Fórmulas y errores frecuentes</h2>
+      <table class="table-clean">
+        <thead>
+          <tr><th>Técnica / Concepto</th><th>Fórmula práctica</th><th>Error clásico que debes evitar</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Dilución simple / seriada</strong></td>
+            <td class="mono">C₁·V₁ = C₂·V₂ · f = Vₐ / (Vₐ + Vd)</td>
+            <td>Confundir <strong>1:10</strong> (<span class="mono">1 mL + 9 mL</span>) con <span class="mono">1 mL + 10 mL</span> (eso es 1:11).</td>
+          </tr>
+          <tr>
+            <td><strong>Arrastre (Carry-over)</strong></td>
+            <td>Cambiar la punta de micropipeta en cada tubo</td>
+            <td>Reutilizar la misma punta al transferir en serie y falsificar el factor real.</td>
+          </tr>
+          <tr>
+            <td><strong>Recuento en placa (Micro)</strong></td>
+            <td class="mono">UFC/mL = colonias / (V<sub>mL</sub> × dilución)</td>
+            <td>Contar placas fuera de 30–300 UFC u olvidar multiplicar ×10 al sembrar 0,1 mL.</td>
+          </tr>
+          <tr>
+            <td><strong>Aglutinación (Inmuno)</strong></td>
+            <td>Título = inversa de la última dilución positiva</td>
+            <td>Validar sin mirar C+/C− o pasar por alto un <strong>efecto prozona</strong> al inicio.</td>
+          </tr>
+          <tr>
+            <td><strong>Seguridad ácido-base</strong></td>
+            <td class="mono">pH = −log[H⁺] · pOH = −log[OH⁻]</td>
+            <td>Verter agua sobre ácido concentrado: <strong>siempre ácido sobre agua</strong>, poco a poco.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Prácticas interactivas de Técnicas de Laboratorio · Disoluciones, diluciones, UFC/mL, microplacas y puente al pH. Funcionamiento 100% local en el navegador (sin envío de datos).
+</footer>
+
+<script>
+(() => {
+  /* ============ UTILS ============ */
+  const fmtExp = (n) => {
+    if (n === 0) return "0";
+    const exp = Math.floor(Math.log10(Math.abs(n)));
+    const mant = n / Math.pow(10, exp);
+    return `${mant.toFixed(2).replace(".", ",")} × 10${toSup(exp)}`;
+  };
+  const toSup = (num) => {
+    const map = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+    return String(num).split("").map(c => map[c] || c).join("");
+  };
+  const fmtNum = (n, dec = 2) => {
+    if (n >= 0.01 && n < 10000) return n.toFixed(dec).replace(".", ",");
+    return fmtExp(n);
+  };
+  const hexToRgba = (hex, a) => {
+    const r = parseInt(hex.slice(1,3), 16);
+    const g = parseInt(hex.slice(3,5), 16);
+    const b = parseInt(hex.slice(5,7), 16);
+    return `rgba(${r},${g},${b},${Math.max(0.03, Math.min(0.95, a)).toFixed(3)})`;
+  };
+
+  /* ============ TABS ============ */
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  /* ============ TAB 1: BIOQUÍMICA ============ */
+  const bState = {
+    filledCount: 5, // tubos 1..5 llenos (0 = madre siempre lleno)
+    selectedIdx: 1,
+    unkAbs: 0.42,
+    unkTrueC: 0,
+    noiseSeeds: [0, 0.02, -0.018, 0.025, -0.012, 0.015]
+  };
+  const NUM_TUBES = 5;
+
+  function getBioqParams() {
+    const c0 = Math.max(0.1, parseFloat(document.getElementById("b-c0").value) || 100);
+    const va = Math.max(0.05, parseFloat(document.getElementById("b-va").value) || 1);
+    const vd = Math.max(0.1, parseFloat(document.getElementById("b-vd").value) || 9);
+    const unit = document.getElementById("b-unit").value;
+    const [color, wl] = document.getElementById("b-color").value.split("|");
+    const useNoise = document.getElementById("b-noise").checked;
+    const showUnk = document.getElementById("b-show-unk").checked;
+    const vt = va + vd;
+    const f = va / vt;
+    const df = vt / va;
+    return { c0, va, vd, vt, f, df, unit, color, wl, useNoise, showUnk };
+  }
+
+  function newUnknown() {
+    const p = getBioqParams();
+    // Target between 8% and 88% of C0 so it falls nicely inside the standard range
+    const frac = 0.08 + Math.random() * 0.78;
+    bState.unkTrueC = p.c0 * frac;
+    const mIdeal = 1.2 / p.c0;
+    bState.unkAbs = Math.max(0.03, mIdeal * bState.unkTrueC);
+    document.getElementById("b-unk-feedback").innerHTML = "";
+    document.getElementById("b-unk-input").value = "";
+  }
+
+  function renderBioq() {
+    const p = getBioqParams();
+    document.getElementById("b-unk-unit").textContent = p.unit;
+    document.getElementById("b-unk-box").style.display = p.showUnk ? "block" : "none";
+
+    // Warning for 1+10 trap
+    const alertEl = document.getElementById("b-alert");
+    if (Math.abs(p.df - 11) < 0.05) {
+      alertEl.innerHTML = `<div class="alert alert-warn">⚠️ <strong>¡Ojo, has caído en la trampa clásica del «1:10»!</strong> Con <span class="mono">${p.va} mL + ${p.vd} mL</span> el volumen total es <strong>${p.vt.toFixed(1)} mL</strong>, así que el factor real es <strong>1:${p.df.toFixed(1)}</strong> (no 1:10). Para 1:10 exacto debes usar <span class="mono">1 mL + 9 mL = 10 mL</span>.</div>`;
+    } else if (Math.abs(p.df - Math.round(p.df)) < 0.02) {
+      alertEl.innerHTML = `<div class="alert alert-info">✅ Dilución limpia <strong>1:${Math.round(p.df)}</strong> por paso: transfieres <span class="mono">${p.va} mL</span> sobre <span class="mono">${p.vd} mL</span> de diluyente (volumen total <strong>${p.vt.toFixed(1)} mL</strong>).</div>`;
+    } else {
+      alertEl.innerHTML = `<div class="alert alert-info">Dilución no decimal: factor por paso <strong>1:${p.df.toFixed(2)}</strong> (<span class="mono">${p.va} mL / ${p.vt.toFixed(1)} mL</span>).</div>`;
+    }
+
+    const mIdeal = 1.2 / p.c0;
+    const tubes = [];
+    for (let i = 0; i <= NUM_TUBES; i++) {
+      const c = p.c0 * Math.pow(p.f, i);
+      const noiseFactor = p.useNoise ? (1 + bState.noiseSeeds[i] * (i === 0 ? 0.5 : 1.4)) : 1;
+      const abs = Math.max(0.001, mIdeal * c * noiseFactor);
+      const isFilled = i === 0 || i <= bState.filledCount;
+      tubes.push({ i, c, abs, cumDf: Math.pow(p.df, i), isFilled });
+    }
+
+    // Ensure unknown stays synced to scale
+    if (!bState.unkTrueC || bState.unkTrueC > p.c0 * 1.1) {
+      newUnknown();
+    } else {
+      bState.unkAbs = mIdeal * bState.unkTrueC;
+    }
+
+    // Render rack
+    const rack = document.getElementById("b-rack");
+    rack.innerHTML = "";
+    tubes.forEach(t => {
+      const col = document.createElement("div");
+      col.className = "tube-col" + (t.i === 0 ? " mother" : "") + (bState.selectedIdx === t.i ? " selected" : "");
+      // Height visual proportional to filled; intensity via Beer-Lambert (visual perception gamma)
+      const alpha = t.isFilled ? Math.min(0.92, 0.06 + Math.pow(t.c / p.c0, 0.52) * 0.86) : 0;
+      const heightPct = t.isFilled ? (t.i === 0 ? 80 : 68) : 0;
+      const dfTxt = t.i === 0 ? "Madre" : `1:${t.cumDf >= 1000 ? fmtExp(t.cumDf) : (Number.isInteger(Math.round(t.cumDf*100)/100) ? Math.round(t.cumDf) : t.cumDf.toFixed(1))}`;
+      col.innerHTML = `
+        <div class="tube-cap"></div>
+        <div class="tube-glass">
+          ${t.isFilled ? `<div class="tube-liquid" style="height:${heightPct}%;background:${hexToRgba(p.color, alpha)};"></div>` : `<div class="tube-empty-badge">Vacío</div>`}
+        </div>
+        <div class="tube-label">${t.i === 0 ? "C₀" : "T" + t.i}</div>
+        <div class="tube-meta">${t.isFilled ? `${fmtNum(t.c)} ${p.unit}<br>${dfTxt}<br>A=${t.abs.toFixed(3)}` : "Sin llenar"}</div>
+      `;
+      col.addEventListener("click", () => {
+        bState.selectedIdx = t.i;
+        renderBioq();
+      });
+      rack.appendChild(col);
+    });
+
+    // Optional unknown tube
+    if (p.showUnk) {
+      const alphaU = Math.min(0.92, 0.06 + Math.pow(bState.unkTrueC / p.c0, 0.52) * 0.86);
+      const col = document.createElement("div");
+      col.className = "tube-col unknown" + (bState.selectedIdx === 99 ? " selected" : "");
+      col.innerHTML = `
+        <div class="tube-cap"></div>
+        <div class="tube-glass">
+          <div class="tube-liquid" style="height:68%;background:${hexToRgba(p.color, alphaU)};"></div>
+        </div>
+        <div class="tube-label" style="color:var(--amber);">?</div>
+        <div class="tube-meta">Problema<br>A=${bState.unkAbs.toFixed(3)}</div>
+      `;
+      col.addEventListener("click", () => {
+        bState.selectedIdx = 99;
+        renderBioq();
+      });
+      rack.appendChild(col);
+    }
+
+    // Inspector
+    const insp = document.getElementById("b-inspector");
+    if (bState.selectedIdx === 99 && p.showUnk) {
+      insp.innerHTML = `<strong>Tubo problema (?)</strong> · Absorbancia medida a ${p.wl}: <span class="formula-pill">A = ${bState.unkAbs.toFixed(3)}</span>. Interpola su concentración en la tarjeta de la derecha.`;
+    } else {
+      const t = tubes[Math.min(bState.selectedIdx, NUM_TUBES)];
+      if (!t.isFilled) {
+        insp.innerHTML = `El tubo <strong>T${t.i}</strong> está vacío. Pulsa <strong>«Pipetear siguiente tubo»</strong> para transferir <span class="mono">${p.va} mL</span> desde ${t.i===1?"C₀":"T"+(t.i-1)}.`;
+      } else if (t.i === 0) {
+        insp.innerHTML = `<strong>Disolución madre (C₀):</strong> Concentración <span class="mono">${fmtNum(t.c)} ${p.unit}</span> · Sin diluir (factor 1:1) · Absorbancia <span class="mono">A = ${t.abs.toFixed(3)}</span>.`;
+      } else {
+        const prev = tubes[t.i - 1];
+        insp.innerHTML = `<strong>Tubo T${t.i}:</strong> Transferidos <span class="mono">${p.va} mL</span> de <strong>${t.i===1?"C₀":"T"+(t.i-1)}</strong> + <span class="mono">${p.vd} mL</span> diluyente → <span class="mono">${p.vt.toFixed(1)} mL</span> totales.<br>
+        <span class="formula-pill" style="margin-top:6px;">C${t.i} = ${fmtNum(prev.c)} × (${p.va} / ${p.vt.toFixed(1)}) = ${fmtNum(t.c)} ${p.unit}</span>
+        &nbsp; Factor acumulado: <strong class="mono">1:${t.cumDf >= 1000 ? fmtExp(t.cumDf) : t.cumDf.toFixed(t.cumDf % 1 === 0 ? 0 : 1)}</strong> · A = <strong class="mono">${t.abs.toFixed(3)}</strong>`;
+      }
+    }
+
+    // Regression over filled tubes
+    const pts = tubes.filter(t => t.isFilled).map(t => ({ x: t.c, y: t.abs, label: t.i === 0 ? "C₀" : "T"+t.i }));
+    const n = pts.length;
+    let m = mIdeal, b = 0, r2 = 1;
+    if (n >= 2) {
+      const sumX = pts.reduce((s,q)=>s+q.x,0);
+      const sumY = pts.reduce((s,q)=>s+q.y,0);
+      const sumXY = pts.reduce((s,q)=>s+q.x*q.y,0);
+      const sumX2 = pts.reduce((s,q)=>s+q.x*q.x,0);
+      const denom = n * sumX2 - sumX * sumX;
+      if (Math.abs(denom) > 1e-12) {
+        m = (n * sumXY - sumX * sumY) / denom;
+        b = (sumY - m * sumX) / n;
+      }
+      const meanY = sumY / n;
+      const ssTot = pts.reduce((s,q)=>s+Math.pow(q.y-meanY,2),0);
+      const ssRes = pts.reduce((s,q)=>s+Math.pow(q.y-(m*q.x+b),2),0);
+      r2 = ssTot > 1e-12 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+    }
+
+    document.getElementById("b-eq").textContent = `A = ${m.toFixed(4)}·C ${b>=0?"+":"−"} ${Math.abs(b).toFixed(3)}`;
+    document.getElementById("b-slope").textContent = m.toFixed(4);
+    document.getElementById("b-r2").textContent = r2.toFixed(4);
+    document.getElementById("b-stepf").textContent = `1:${p.df % 1 === 0 ? p.df.toFixed(0) : p.df.toFixed(1)}`;
+    document.getElementById("b-unk-abs").textContent = bState.unkAbs.toFixed(3);
+
+    // Draw SVG Calibration Curve
+    const svg = document.getElementById("b-chart");
+    const W = 420, H = 265, padL = 48, padR = 18, padT = 18, padB = 40;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const maxX = p.c0 * 1.08;
+    const maxY = Math.max(1.35, ...pts.map(q=>q.y)*1.12);
+    const sx = x => padL + (x / maxX) * plotW;
+    const sy = y => padT + plotH - (y / maxY) * plotH;
+
+    let out = "";
+    // Grid
+    for (let i = 0; i <= 4; i++) {
+      const yv = (maxY / 4) * i;
+      const y = sy(yv);
+      out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      out += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#64748b">${yv.toFixed(2)}</text>`;
+      const xv = (maxX / 4) * i;
+      const x = sx(xv);
+      out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#e2e8f0" stroke-width="1"/>`;
+      out += `<text x="${x}" y="${H-padB+14}" text-anchor="middle" font-size="10" fill="#64748b">${xv >= 100 ? xv.toFixed(0) : xv.toFixed(1)}</text>`;
+    }
+    // Axes
+    out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#334155" stroke-width="1.5"/>`;
+    out += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#334155" stroke-width="1.5"/>`;
+    out += `<text x="${padL + plotW/2}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f2942">Concentración (${p.unit})</text>`;
+    out += `<text x="14" y="${padT + plotH/2}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f2942" transform="rotate(-90 14 ${padT + plotH/2})">Absorbancia (${p.wl})</text>`;
+
+    // Regression line
+    if (n >= 2) {
+      const y0 = m * 0 + b;
+      const y1 = m * p.c0 + b;
+      out += `<line x1="${sx(0)}" y1="${sy(Math.max(0,y0))}" x2="${sx(p.c0)}" y2="${sy(Math.min(maxY,y1))}" stroke="${p.color}" stroke-width="2.2" stroke-dasharray="5,3"/>`;
+    }
+    // Unknown drop-lines
+    if (p.showUnk && n >= 2) {
+      const ux = sx(bState.unkTrueC), uy = sy(bState.unkAbs);
+      out += `<line x1="${padL}" y1="${uy}" x2="${ux}" y2="${uy}" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4,3"/>`;
+      out += `<line x1="${ux}" y1="${uy}" x2="${ux}" y2="${H-padB}" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4,3"/>`;
+      out += `<circle cx="${ux}" cy="${uy}" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>`;
+      out += `<text x="${ux+8}" y="${uy-6}" font-size="10.5" font-weight="700" fill="#b45309">?</text>`;
+    }
+    // Standard points
+    pts.forEach(q => {
+      out += `<circle cx="${sx(q.x)}" cy="${sy(q.y)}" r="5" fill="${p.color}" stroke="#fff" stroke-width="1.8"/>`;
+      out += `<text x="${sx(q.x)+6}" y="${sy(q.y)+12}" font-size="9.5" fill="#334155" font-weight="600">${q.label}</text>`;
+    });
+    svg.innerHTML = out;
+  }
+
+  ["b-c0","b-unit","b-va","b-vd","b-color","b-noise","b-show-unk"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      if (id === "b-c0") newUnknown();
+      renderBioq();
+    });
+    document.getElementById(id).addEventListener("change", () => {
+      if (id === "b-c0") newUnknown();
+      renderBioq();
+    });
+  });
+  document.getElementById("b-trap-btn").addEventListener("click", () => {
+    document.getElementById("b-va").value = 1;
+    document.getElementById("b-vd").value = 10;
+    renderBioq();
+  });
+  document.getElementById("b-preset10").addEventListener("click", () => {
+    document.getElementById("b-va").value = 1;
+    document.getElementById("b-vd").value = 9;
+    renderBioq();
+  });
+  document.getElementById("b-preset2").addEventListener("click", () => {
+    document.getElementById("b-va").value = 2;
+    document.getElementById("b-vd").value = 2;
+    renderBioq();
+  });
+  document.getElementById("b-pipette-btn").addEventListener("click", () => {
+    if (bState.filledCount < NUM_TUBES) {
+      bState.filledCount++;
+      bState.selectedIdx = bState.filledCount;
+      renderBioq();
+    }
+  });
+  document.getElementById("b-fillall-btn").addEventListener("click", () => {
+    bState.filledCount = NUM_TUBES;
+    renderBioq();
+  });
+  document.getElementById("b-reset-btn").addEventListener("click", () => {
+    bState.filledCount = 0;
+    bState.selectedIdx = 0;
+    renderBioq();
+  });
+  document.getElementById("b-unk-new").addEventListener("click", () => {
+    newUnknown();
+    renderBioq();
+  });
+  document.getElementById("b-unk-check").addEventListener("click", () => {
+    const p = getBioqParams();
+    const val = parseFloat(document.getElementById("b-unk-input").value);
+    const fb = document.getElementById("b-unk-feedback");
+    if (isNaN(val)) {
+      fb.innerHTML = `<div class="alert alert-warn">Introduce un número antes de comprobar.</div>`;
+      return;
+    }
+    const errPct = Math.abs(val - bState.unkTrueC) / bState.unkTrueC * 100;
+    if (errPct <= 6) {
+      fb.innerHTML = `<div class="alert alert-ok">🎉 <strong>¡Clavado!</strong> Valor real: <span class="mono">${fmtNum(bState.unkTrueC)} ${p.unit}</span> (error ${errPct.toFixed(1)}%).</div>`;
+    } else {
+      fb.innerHTML = `<div class="alert alert-err">Casi. Despeja <strong>C = (A − b) / m</strong> con A = ${bState.unkAbs.toFixed(3)}. La concentración real es <span class="mono"><strong>${fmtNum(bState.unkTrueC)} ${p.unit}</strong></span>.</div>`;
+    }
+  });
+
+  /* ============ TAB 2: MICROBIOLOGÍA ============ */
+  const mState = {
+    trueUFC: 0,
+    plates: [], // [{k, count, dots: [{x,y,r,marked}]}]
+    selectedK: 3,
+    markHistory: [],
+    revealCounts: false
+  };
+
+  function generateMicroSample() {
+    const vol = parseFloat(document.getElementById("m-vol").value);
+    // Pick target exponent so a plate k in [2..5] lands neatly between 40 and 220 colonies
+    const targetK = 2 + Math.floor(Math.random() * 3); // 2, 3 or 4
+    const targetCount = 48 + Math.floor(Math.random() * 175); // 48..222
+    mState.trueUFC = (targetCount / vol) * Math.pow(10, targetK);
+    mState.selectedK = targetK;
+    mState.markHistory = [];
+    mState.revealCounts = false;
+    mState.plates = [];
+
+    for (let k = 1; k <= 6; k++) {
+      const expected = mState.trueUFC * vol * Math.pow(10, -k);
+      // Slight natural variation
+      const actual = Math.max(0, Math.round(expected * (0.94 + Math.random() * 0.12)));
+      const visualCount = Math.min(actual, 420); // cap rendering for lawn/TNTC
+      const dots = [];
+      for (let c = 0; c < visualCount; c++) {
+        // Uniform inside disk radius 116 around (150,150)
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.sqrt(Math.random()) * 114;
+        dots.push({
+          x: 150 + rad * Math.cos(ang),
+          y: 150 + rad * Math.sin(ang),
+          r: actual > 300 ? (2.1 + Math.random()*1.4) : (2.7 + Math.random()*1.5),
+          marked: false
+        });
+      }
+      mState.plates.push({ k, count: actual, dots });
+    }
+    document.getElementById("m-ans-plate").value = String(targetK);
+    document.getElementById("m-ans-col").value = "";
+    document.getElementById("m-ans-mant").value = "";
+    document.getElementById("m-ans-exp").value = "";
+    document.getElementById("m-ans-preview").textContent = "—";
+    document.getElementById("m-feedback").innerHTML = "";
+    renderMicro();
+  }
+
+  function renderPlateSvg(plate, interactive) {
+    const isLawn = plate.count > 300;
+    let out = `<defs>
+      <radialGradient id="agar-${plate.k}-${interactive?1:0}" cx="45%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#fef9c3"/>
+        <stop offset="85%" stop-color="#fde68a"/>
+        <stop offset="100%" stop-color="#f5d08a"/>
+      </radialGradient>
+    </defs>`;
+    out += `<circle cx="150" cy="150" r="136" fill="#e2e8f0" stroke="#94a3b8" stroke-width="5"/>`;
+    out += `<circle cx="150" cy="150" r="126" fill="url(#agar-${plate.k}-${interactive?1:0})" stroke="#d97706" stroke-width="1" stroke-opacity="0.35"/>`;
+    if (interactive) {
+      // Subtle quadrant crosshairs like Quebec counter
+      out += `<line x1="150" y1="26" x2="150" y2="274" stroke="rgba(15,41,66,0.12)" stroke-width="1" stroke-dasharray="4,4"/>`;
+      out += `<line x1="26" y1="150" x2="274" y2="150" stroke="rgba(15,41,66,0.12)" stroke-width="1" stroke-dasharray="4,4"/>`;
+    }
+    if (isLawn) {
+      out += `<circle cx="150" cy="150" r="118" fill="rgba(255,251,235,0.45)"/>`;
+    }
+    plate.dots.forEach((d, idx) => {
+      out += `<circle class="${interactive?'colony-dot':''}" data-idx="${idx}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r.toFixed(1)}" fill="#fefce8" stroke="#92400e" stroke-width="0.9"/>`;
+      if (interactive && d.marked) {
+        out += `<circle class="colony-mark" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r+3.2).toFixed(1)}" fill="rgba(220,38,38,0.28)" stroke="#dc2626" stroke-width="1.6"/>`;
+      }
+    });
+    return out;
+  }
+
+  function renderMicro() {
+    const grid = document.getElementById("m-plates-grid");
+    grid.innerHTML = "";
+    mState.plates.forEach(pl => {
+      const card = document.createElement("div");
+      card.className = "plate-card" + (pl.k === mState.selectedK ? " active" : "");
+      let badge = `<span class="plate-status st-unk">Sin evaluar</span>`;
+      if (mState.revealCounts) {
+        if (pl.count > 300) badge = `<span class="plate-status st-tntc">IC (&gt;300)</span>`;
+        else if (pl.count < 30) badge = `<span class="plate-status st-low">&lt;30 (${pl.count})</span>`;
+        else badge = `<span class="plate-status st-good">Contable (${pl.count})</span>`;
+      }
+      card.innerHTML = `
+        <svg viewBox="0 0 300 300" style="width:100%;max-width:110px;height:auto;">${renderPlateSvg(pl, false)}</svg>
+        <div style="font-weight:700;color:var(--navy);font-size:0.88rem;margin-top:4px;">10${toSup(-pl.k)}</div>
+        ${badge}
+      `;
+      card.addEventListener("click", () => {
+        mState.selectedK = pl.k;
+        mState.markHistory = [];
+        document.getElementById("m-ans-plate").value = String(pl.k);
+        renderMicro();
+      });
+      grid.appendChild(card);
+    });
+
+    const cur = mState.plates.find(p => p.k === mState.selectedK);
+    document.getElementById("m-selected-title").textContent = `Placa dilución 10${toSup(-cur.k)} ${mState.revealCounts ? (cur.count>300 ? "(>300 · Incontable)" : `(${cur.count} colonias reales)`) : ""}`;
+    const markedN = cur.dots.filter(d => d.marked).length;
+    document.getElementById("m-manual-count").textContent = markedN;
+
+    const bigSvg = document.getElementById("big-plate-svg");
+    bigSvg.innerHTML = renderPlateSvg(cur, true);
+    bigSvg.querySelectorAll(".colony-dot").forEach(el => {
+      el.addEventListener("click", () => {
+        const idx = parseInt(el.dataset.idx, 10);
+        cur.dots[idx].marked = !cur.dots[idx].marked;
+        mState.markHistory.push(idx);
+        const mCount = cur.dots.filter(d => d.marked).length;
+        document.getElementById("m-ans-col").value = mCount;
+        renderMicro();
+      });
+    });
+  }
+
+  function updateMicroPreview() {
+    const mant = parseFloat(document.getElementById("m-ans-mant").value);
+    const exp = parseInt(document.getElementById("m-ans-exp").value, 10);
+    const prev = document.getElementById("m-ans-preview");
+    if (!isNaN(mant) && !isNaN(exp)) {
+      prev.textContent = `${mant.toString().replace(".", ",")} × 10${toSup(exp)} UFC/mL (${Math.round(mant*Math.pow(10,exp)).toLocaleString("es-ES")})`;
+    } else {
+      prev.textContent = "—";
+    }
+  }
+  document.getElementById("m-ans-mant").addEventListener("input", updateMicroPreview);
+  document.getElementById("m-ans-exp").addEventListener("input", updateMicroPreview);
+  document.getElementById("m-vol").addEventListener("change", generateMicroSample);
+  document.getElementById("m-new-btn").addEventListener("click", generateMicroSample);
+  document.getElementById("m-hint-btn").addEventListener("click", () => {
+    mState.revealCounts = !mState.revealCounts;
+    document.getElementById("m-hint-btn").textContent = mState.revealCounts ? "Ocultar conteo exacto" : "Mostrar conteo exacto";
+    renderMicro();
+  });
+  document.getElementById("m-undo-btn").addEventListener("click", () => {
+    const cur = mState.plates.find(p => p.k === mState.selectedK);
+    const last = mState.markHistory.pop();
+    if (last !== undefined) {
+      cur.dots[last].marked = !cur.dots[last].marked;
+      document.getElementById("m-ans-col").value = cur.dots.filter(d=>d.marked).length;
+      renderMicro();
+    }
+  });
+  document.getElementById("m-clear-marks-btn").addEventListener("click", () => {
+    const cur = mState.plates.find(p => p.k === mState.selectedK);
+    cur.dots.forEach(d => d.marked = false);
+    mState.markHistory = [];
+    document.getElementById("m-ans-col").value = "";
+    renderMicro();
+  });
+  document.getElementById("m-use-exact-btn").addEventListener("click", () => {
+    const cur = mState.plates.find(p => p.k === mState.selectedK);
+    document.getElementById("m-ans-col").value = cur.count;
+    document.getElementById("m-ans-plate").value = String(cur.k);
+  });
+
+  document.getElementById("m-check-btn").addEventListener("click", () => {
+    const vol = parseFloat(document.getElementById("m-vol").value);
+    const k = parseInt(document.getElementById("m-ans-plate").value, 10);
+    const col = parseFloat(document.getElementById("m-ans-col").value);
+    const mant = parseFloat(document.getElementById("m-ans-mant").value);
+    const exp = parseInt(document.getElementById("m-ans-exp").value, 10);
+    const fb = document.getElementById("m-feedback");
+    const plate = mState.plates.find(p => p.k === k);
+
+    if (isNaN(col) || isNaN(mant) || isNaN(exp)) {
+      fb.innerHTML = `<div class="alert alert-warn">Completa el número de colonias, la mantisa y el exponente para corregir.</div>`;
+      return;
+    }
+    const userUFC = mant * Math.pow(10, exp);
+    const plateExactUFC = plate.count / (vol * Math.pow(10, -k));
+    const userFromCol = col / (vol * Math.pow(10, -k));
+    const inRange = plate.count >= 30 && plate.count <= 300;
+    const relErr = Math.abs(userUFC - plateExactUFC) / plateExactUFC * 100;
+
+    if (!inRange) {
+      fb.innerHTML = `<div class="alert alert-warn">⚠️ La placa <strong>10${toSup(-k)}</strong> tiene <strong>${plate.count} colonias</strong>, fuera del rango contable óptimo (30–300 UFC). ${plate.count > 300 ? "Prueba una dilución más alta." : "Prueba una dilución menor."}</div>`;
+      return;
+    }
+    if (relErr <= 10) {
+      fb.innerHTML = `<div class="alert alert-ok">🎉 <strong>¡Excelente!</strong> Placa contable (${plate.count} colonias en 10${toSup(-k)}).<br>
+      Cálculo exacto: <span class="mono">${plate.count} / (${vol} × 10${toSup(-k)}) = <strong>${fmtExp(plateExactUFC)} UFC/mL</strong></span>.</div>`;
+    } else if (Math.abs(userUFC * 10 - plateExactUFC) / plateExactUFC <= 0.12 || Math.abs(userUFC / 10 - plateExactUFC) / plateExactUFC <= 0.12) {
+      fb.innerHTML = `<div class="alert alert-err">🤏 ¡Error típico de un factor ×10! Revisa el <strong>volumen sembrado (${vol} mL)</strong> o el exponente de la dilución (10${toSup(-k)}).<br>
+      Exacto: <span class="mono">${plate.count} / (${vol} × 10${toSup(-k)}) = <strong>${fmtExp(plateExactUFC)} UFC/mL</strong></span>.</div>`;
+    } else {
+      fb.innerHTML = `<div class="alert alert-err">No coincide. La placa 10${toSup(-k)} tiene <strong>${plate.count} colonias</strong> (tu conteo: ${col}).<br>
+      Con tu dato saldría <span class="mono">${fmtExp(userFromCol)}</span>; el valor exacto es <span class="mono"><strong>${fmtExp(plateExactUFC)} UFC/mL</strong></span>.</div>`;
+    }
+  });
+
+  /* ============ TAB 3: INMUNOLOGÍA ============ */
+  const iState = {
+    titerStep: 5, // index 0..11 of last positive well
+    scenario: "normal",
+    pickedIdx: null,
+    revealed: false
+  };
+
+  function paintWell(el, grade) {
+    // grade: 0 (negative button), 1 (weak +), 2 (mod ++), 3 (strong +++)
+    el.innerHTML = "";
+    const ns = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 44 44");
+    s.style.width = "100%";
+    s.style.height = "100%";
+    const addCircle = (cx,cy,r,fill,op=1,stroke="none",sw=0) => {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", r);
+      c.setAttribute("fill", fill); c.setAttribute("fill-opacity", op);
+      if (stroke !== "none") { c.setAttribute("stroke", stroke); c.setAttribute("stroke-width", sw); }
+      s.appendChild(c);
+    };
+    if (grade === 0) {
+      // Sharp compact pellet/button in center
+      addCircle(22, 22, 8.5, "rgba(185,28,28,0.16)", 1);
+      addCircle(22, 22, 5.2, "#991b1b", 0.96);
+    } else if (grade === 1) {
+      // Weak agglutination: loose ring/halo
+      addCircle(22, 22, 13, "rgba(185,28,28,0.22)", 1, "rgba(153,27,27,0.5)", 1.3);
+      addCircle(22, 22, 5.5, "rgba(153,27,27,0.4)", 1);
+      for (let i=0;i<14;i++){
+        const a=i*Math.PI*2/14+0.3, r=7+((i*7)%8);
+        addCircle(22+Math.cos(a)*r, 22+Math.sin(a)*r, 1.1, "#991b1b", 0.72);
+      }
+    } else if (grade === 2) {
+      // Moderate: wide mat with small granules
+      addCircle(22, 22, 16, "rgba(185,28,28,0.34)", 1);
+      for (let i=0;i<26;i++){
+        const a=i*2.399, r=Math.sqrt(i/26)*15;
+        addCircle(22+Math.cos(a)*r, 22+Math.sin(a)*r, 1.3, "#7f1d1d", 0.75);
+      }
+    } else {
+      // Strong +++: diffuse uniform lattice covering well
+      addCircle(22, 22, 18.5, "rgba(185,28,28,0.45)", 1);
+      for (let i=0;i<38;i++){
+        const a=i*2.399, r=Math.sqrt(i/38)*17.5;
+        addCircle(22+Math.cos(a)*r, 22+Math.sin(a)*r, 1.45, "#7f1d1d", 0.85);
+      }
+    }
+    el.appendChild(s);
+  }
+
+  function newMicroplate() {
+    iState.scenario = document.getElementById("i-case").value;
+    iState.pickedIdx = null;
+    iState.revealed = false;
+    if (iState.scenario === "neg") {
+      iState.titerStep = -1;
+    } else if (iState.scenario === "prozone") {
+      iState.titerStep = 5 + Math.floor(Math.random() * 4); // 6th..9th well
+    } else {
+      iState.titerStep = 2 + Math.floor(Math.random() * 7); // 3rd..9th well
+    }
+    document.getElementById("i-feedback").innerHTML = "";
+    document.getElementById("i-picked-lbl").textContent = "Ningún pocillo seleccionado";
+    renderInmuno();
+  }
+
+  function renderInmuno() {
+    const start = parseInt(document.getElementById("i-start").value, 10);
+    const row = document.getElementById("i-wells-row");
+    row.innerHTML = "";
+    const sel = document.getElementById("i-ans-select");
+    const prevVal = sel.value;
+    sel.innerHTML = `<option value="invalid">Inválido (fallo en controles)</option><option value="neg">Negativo (&lt;1:${start})</option>`;
+
+    for (let i = 0; i < 12; i++) {
+      const denom = start * Math.pow(2, i);
+      sel.innerHTML += `<option value="${i}">Positivo · título 1:${denom}</option>`;
+
+      let grade = 0;
+      if (iState.titerStep >= 0 && i <= iState.titerStep) {
+        const dist = iState.titerStep - i;
+        grade = dist >= 3 ? 3 : (dist >= 1 ? 2 : 1);
+      }
+      if (iState.scenario === "prozone" && i <= 1) {
+        grade = i === 0 ? 0 : 0; // classic hook/prozone false negative in first 2 wells
+      }
+
+      const cell = document.createElement("div");
+      cell.className = "well-cell" + (iState.pickedIdx === i ? " picked" : "");
+      const resTxt = iState.revealed ? (grade === 0 ? "−" : "+".repeat(grade)) : "";
+      cell.innerHTML = `
+        <span class="well-idx">A${i+1}</span>
+        <div class="well-ring"></div>
+        <span class="well-dil">1:${denom}</span>
+        <span class="well-res" style="color:${grade>0?'#b91c1c':'#475569'};">${resTxt}</span>
+      `;
+      paintWell(cell.querySelector(".well-ring"), grade);
+      cell.addEventListener("click", () => {
+        iState.pickedIdx = i;
+        sel.value = String(i);
+        document.getElementById("i-picked-lbl").textContent = `Seleccionado: A${i+1} (1:${denom})`;
+        renderInmuno();
+      });
+      row.appendChild(cell);
+    }
+    if (prevVal && sel.querySelector(`option[value="${prevVal}"]`)) sel.value = prevVal;
+
+    // Controls
+    paintWell(document.getElementById("i-ctrl-pos"), iState.scenario === "badctrl" ? 0 : 3);
+    paintWell(document.getElementById("i-ctrl-neg"), 0);
+  }
+
+  document.getElementById("i-start").addEventListener("change", renderInmuno);
+  document.getElementById("i-case").addEventListener("change", newMicroplate);
+  document.getElementById("i-new-btn").addEventListener("click", newMicroplate);
+  document.getElementById("i-reveal-btn").addEventListener("click", () => {
+    iState.revealed = !iState.revealed;
+    document.getElementById("i-reveal-btn").textContent = iState.revealed ? "Ocultar signos (+/−)" : "Mostrar interpretación";
+    renderInmuno();
+  });
+  document.getElementById("i-check-btn").addEventListener("click", () => {
+    const start = parseInt(document.getElementById("i-start").value, 10);
+    const ans = document.getElementById("i-ans-select").value;
+    const fb = document.getElementById("i-feedback");
+
+    if (iState.scenario === "badctrl") {
+      if (ans === "invalid") {
+        fb.innerHTML = `<div class="alert alert-ok">🎉 <strong>¡Exacto! Buen criterio de calidad.</strong> El <strong>Control + (C+)</strong> no ha aglutinado, por lo que la técnica queda <strong>invalidada</strong> y no se puede informar ningún título hasta repetir con reactivo válido.</div>`;
+      } else {
+        fb.innerHTML = `<div class="alert alert-err">⚠️ <strong>¡Mira siempre los controles primero!</strong> El pocillo <strong>C+</strong> salió negativo (botón), así que la serie no es válida aunque los pocillos muestren manto.</div>`;
+      }
+      return;
+    }
+    if (iState.scenario === "neg") {
+      if (ans === "neg") {
+        fb.innerHTML = `<div class="alert alert-ok">🎉 <strong>¡Correcto!</strong> Todos los pocillos muestran botón compacto (−) y los controles C+/C− están válidos: resultado <strong>negativo (&lt;1:${start})</strong>.</div>`;
+      } else {
+        fb.innerHTML = `<div class="alert alert-err">Observa de nuevo: ningún pocillo presenta manto difuso; todos son botones compactos. Se informa como <strong>negativo (&lt;1:${start})</strong>.</div>`;
+      }
+      return;
+    }
+    const trueDenom = start * Math.pow(2, iState.titerStep);
+    if (ans === String(iState.titerStep)) {
+      const extra = iState.scenario === "prozone"
+        ? " ¡Además detectaste el <strong>efecto prozona</strong> en los dos primeros pocillos (falsos negativos por exceso de anticuerpo)!"
+        : "";
+      fb.innerHTML = `<div class="alert alert-ok">🎉 <strong>¡Título correcto: 1:${trueDenom} (pocillo A${iState.titerStep+1})!</strong>${extra}</div>`;
+    } else if (iState.scenario === "prozone" && ans === "neg") {
+      fb.innerHTML = `<div class="alert alert-err">⚠️ <strong>¡Trampa de efecto prozona!</strong> A1 y A2 salen negativos por exceso de anticuerpo, pero a partir de A3 hay aglutinación clara hasta <strong>A${iState.titerStep+1} (título 1:${trueDenom})</strong>.</div>`;
+    } else {
+      fb.innerHTML = `<div class="alert alert-err">Revisa los últimos pocillos con manto difuso: el último positivo es <strong>A${iState.titerStep+1} (título 1:${trueDenom})</strong>. Pulsa «Mostrar interpretación» si quieres ver el patrón +/− en cada pocillo.</div>`;
+    }
+  });
+
+  /* ============ TAB 4: PUENTE pH ============ */
+  const phColors = [
+    [0, "#b91c1c", "Ácido muy fuerte"],
+    [2, "#ea580c", "Ácido fuerte"],
+    [4, "#eab308", "Ácido moderado"],
+    [6, "#84cc16", "Ácido muy débil"],
+    [7, "#16a34a", "Neutro (manda el agua)"],
+    [8, "#06b6d4", "Básico muy débil"],
+    [10, "#2563eb", "Básico moderado"],
+    [12, "#4f46e5", "Básico fuerte"],
+    [14, "#581c87", "Básico muy fuerte"]
+  ];
+  function getPhColor(ph) {
+    let best = phColors[0];
+    for (const c of phColors) {
+      if (Math.abs(c[0]-ph) < Math.abs(best[0]-ph)) best = c;
+    }
+    return best;
+  }
+  function renderPh() {
+    const type = document.getElementById("ph-type").value;
+    const step = parseInt(document.getElementById("ph-step").value, 10);
+    const c = Math.pow(10, -(1 + step)); // 10^-1 to 10^-9
+    const Kw = 1e-14;
+    let ph, ionTxt;
+    if (type === "acid") {
+      const h = (c + Math.sqrt(c*c + 4*Kw)) / 2;
+      ph = -Math.log10(h);
+      ionTxt = `[H⁺] = ${fmtExp(h)} M`;
+    } else {
+      const oh = (c + Math.sqrt(c*c + 4*Kw)) / 2;
+      const poh = -Math.log10(oh);
+      ph = 14 - poh;
+      ionTxt = `[OH⁻] = ${fmtExp(oh)} M`;
+    }
+    document.getElementById("ph-step-lbl").textContent = step;
+    document.getElementById("ph-conc-lbl").textContent = `10${toSup(-(1+step))} M`;
+    document.getElementById("ph-val").textContent = ph.toFixed(2);
+    document.getElementById("ph-conc-exact").textContent = ionTxt;
+    document.getElementById("ph-pointer").style.left = `${(ph / 14) * 100}%`;
+    const [, bg, desc] = getPhColor(ph);
+    const strip = document.getElementById("ph-strip");
+    strip.style.backgroundColor = bg;
+    document.getElementById("ph-desc").textContent = desc;
+
+    const alert = document.getElementById("ph-alert");
+    if (step >= 6) {
+      const absurd = type === "acid" ? (1+step) : (14-(1+step));
+      alert.innerHTML = `<div class="alert alert-warn">💡 <strong>¡Límite del agua!</strong> Si aplicaras la fórmula simplificada sin el agua te saldría pH ${absurd}, ¡absurdo para un ${type==="acid"?"ácido":"álcali"}! A partir de <span class="mono">10⁻⁷ M</span> aporta más iones el propio agua (<span class="mono">10⁻⁷ M</span>) y el pH se clava cerca de <strong>7,00</strong>.</div>`;
+    } else {
+      alert.innerHTML = `<div class="alert alert-info">Regla sencilla: en este tramo, cada paso <strong>1:10</strong> ${type==="acid"?"<strong>sube el pH en 1 unidad</strong>":"<strong>baja el pH en 1 unidad</strong>"} (pH ${ph.toFixed(1)}).</div>`;
+    }
+  }
+  document.getElementById("ph-type").addEventListener("change", renderPh);
+  document.getElementById("ph-step").addEventListener("input", renderPh);
+
+  /* ============ TAB 4: QUIZ RETO ============ */
+  const qBank = [
+    {
+      cat: "Trampa 1:10",
+      q: "Si mezclas 1 mL de muestra con 10 mL de agua destilada, ¿qué dilución real has preparado?",
+      opts: ["1:10", "1:11", "1:9", "1:100"],
+      ans: 1,
+      exp: "El volumen total es 1 + 10 = 11 mL, así que la dilución real es 1/11 (1:11). Para obtener 1:10 exacto debes mezclar 1 mL + 9 mL."
+    },
+    {
+      cat: "C₁·V₁ = C₂·V₂",
+      q: "Necesitas preparar 50 mL de NaCl al 0,9 % a partir de una solución madre al 9 %. ¿Qué volumen de madre coges?",
+      opts: ["0,5 mL", "5 mL", "9 mL", "45 mL"],
+      ans: 1,
+      exp: "V₁ = (C₂·V₂) / C₁ = (0,9 × 50) / 9 = 5 mL de madre + 45 mL de agua destilada."
+    },
+    {
+      cat: "Banco de diluciones",
+      q: "Realizas 3 tubos consecutivos de dilución 1:10 (1 mL + 9 mL). ¿Cuál es la dilución acumulada en el tercer tubo?",
+      opts: ["1:30", "1:100 (10⁻²)", "1:1.000 (10⁻³)", "1:10.000 (10⁻⁴)"],
+      ans: 2,
+      exp: "Las diluciones seriadas se multiplican, no se suman: (1/10) × (1/10) × (1/10) = 1/1.000 (10⁻³)."
+    },
+    {
+      cat: "Microbiología · UFC/mL",
+      q: "Siembras 0,1 mL de la dilución 10⁻⁴ y cuentas 150 colonias. ¿Cuál es la concentración original?",
+      opts: ["1,5 × 10⁵ UFC/mL", "1,5 × 10⁶ UFC/mL", "1,5 × 10⁷ UFC/mL", "1,5 × 10⁴ UFC/mL"],
+      ans: 2,
+      exp: "UFC/mL = 150 / (0,1 × 10⁻⁴) = 150 × 10⁵ = 1,5 × 10⁷ UFC/mL. ¡Recuerda el factor ×10 por sembrar 0,1 mL!"
+    },
+    {
+      cat: "Microbiología · Rango",
+      q: "Ante cuatro placas de una muestra con 420, 184, 19 y 2 colonias respectivamente, ¿cuál debes elegir para informar?",
+      opts: ["La de 420 (más colonias = más precisión)", "La de 184 (rango 30–300 UFC)", "La de 19 (más fácil de contar)", "Hacer la media de las cuatro"],
+      ans: 1,
+      exp: "El criterio estándar es elegir la placa dentro del rango contable (30–300 colonias) para minimizar solapamiento y error estadístico."
+    },
+    {
+      cat: "Inmunología · Título",
+      q: "En una microplaca de diluciones dobles desde 1:2, hay aglutinación en 1:2, 1:4, 1:8 y 1:16, y botón (−) desde 1:32. ¿Cuál es el título?",
+      opts: ["1:8", "1:16", "1:32", "1:15"],
+      ans: 1,
+      exp: "El título es la última dilución en la que todavía se observa aglutinación positiva: 1:16."
+    },
+    {
+      cat: "Puente pH · Ácido fuerte",
+      q: "Tienes HCl 0,01 M (pH = 2). Si haces una dilución 1:10 (1 mL + 9 mL agua), ¿qué pH medirá el pH-metro?",
+      opts: ["pH 1", "pH 2", "pH 3", "pH 10"],
+      ans: 2,
+      exp: "Al diluir 1:10 pasa a 0,001 M (10⁻³ M), por lo que pH = −log(10⁻³) = 3. Cada dilución 1:10 de ácido fuerte sube 1 unidad de pH."
+    },
+    {
+      cat: "Puente pH · Límite del agua",
+      q: "Si diluyes HCl 10⁻³ M un millón de veces (hasta 10⁻⁹ M), ¿cuál será aproximadamente su pH?",
+      opts: ["pH 9 (se vuelve básico)", "pH 7 (neutro, manda el agua)", "pH 1", "pH 0"],
+      ans: 1,
+      exp: "Un ácido muy diluido nunca se vuelve básico: al caer por debajo de 10⁻⁷ M domina la autoionización del agua y el pH se aproxima a 7."
+    }
+  ];
+  let qIdx = 0, qScore = 0, qTotal = 0, qAnswered = false;
+  function renderQuiz() {
+    const item = qBank[qIdx % qBank.length];
+    qAnswered = false;
+    document.getElementById("q-cat").textContent = item.cat;
+    document.getElementById("q-text").textContent = item.q;
+    document.getElementById("q-feedback").innerHTML = "";
+    const opts = document.getElementById("q-opts");
+    opts.innerHTML = "";
+    item.opts.forEach((txt, i) => {
+      const b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = txt;
+      b.addEventListener("click", () => {
+        if (qAnswered) return;
+        qAnswered = true;
+        qTotal++;
+        if (i === item.ans) {
+          qScore++;
+          b.classList.add("correct");
+          document.getElementById("q-feedback").innerHTML = `<div class="alert alert-ok">✅ <strong>¡Correcto!</strong> ${item.exp}</div>`;
+        } else {
+          b.classList.add("wrong");
+          opts.children[item.ans].classList.add("correct");
+          document.getElementById("q-feedback").innerHTML = `<div class="alert alert-err">❌ <strong>Repasemos:</strong> ${item.exp}</div>`;
+        }
+        document.getElementById("q-score").textContent = qScore;
+        document.getElementById("q-total").textContent = qTotal;
+      });
+      opts.appendChild(b);
+    });
+  }
+  document.getElementById("q-next-btn").addEventListener("click", () => {
+    qIdx++;
+    renderQuiz();
+  });
+
+  /* ============ INIT ============ */
+  newUnknown();
+  renderBioq();
+  generateMicroSample();
+  newMicroplate();
+  renderPh();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
